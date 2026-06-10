@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Входной тренажер: Атака БПЛА</title>
+    <style>
+        * {
+            box-shadow: none;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        /* Полностью адаптивный контейнер подстраивается под ширину урока */
+        .quiz-container {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 100%;
+            padding: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .progress-bar-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .progress-step {
+            height: 6px;
+            flex: 1;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+        }
+
+        .progress-step.active {
+            background-color: #f39237;
+        }
+
+        .step-counter {
+            font-size: 20px;
+            font-weight: 700;
+            color: #000000;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: #001242;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid #001242;
+            border-radius: 8px;
+            padding: 18px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #000000;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            line-height: 1.4;
+        }
+
+        .option-btn:hover {
+            background-color: #fcfcfc;
+            transform: translateY(-1px);
+        }
+
+        .option-btn.correct {
+            background-color: #e2f5e7;
+            border-color: #2e7d32;
+            color: #1b5e20;
+        }
+
+        .option-btn.wrong {
+            background-color: #ffebee;
+            border-color: #c62828;
+            color: #b71c1c;
+        }
+
+        .result-container {
+            display: none;
+            text-align: left;
+        }
+
+        .result-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #001242;
+            margin-bottom: 20px;
+        }
+
+        .result-text {
+            font-size: 16px;
+            color: #333333;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .action-btn {
+            background-color: #001242;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background-color: #001f66;
+        }
+
+        /* Адаптивность для узких экранов и мобильных устройств */
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 24px 16px;
+            }
+            .question-text {
+                font-size: 18px;
+                margin-bottom: 20px;
+            }
+            .option-btn {
+                padding: 14px 18px;
+                font-size: 15px;
+            }
+            .step-counter {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="quiz-block">
+        <div class="progress-bar-container" id="progress-bar"></div>
+        <div class="step-counter" id="step-counter">Вопрос 1 из 5</div>
+        <div class="question-text" id="question-text">Текст вопроса</div>
+        <div class="options-container" id="options-container"></div>
+    </div>
+
+    <div id="result-block" class="result-container">
+        <div class="result-title" id="result-title">Тест завершен</div>
+        <div class="result-text" id="result-text">Текст вывода</div>
+        <button class="action-btn" onclick="location.reload()">Пройти заново</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "Что сделаю, если увижу в воздухе БПЛА?",
+            options: [
+                { text: "Буду снимать на камеру", isCorrect: false },
+                { text: "Предупрежу людей об опасности нахождения на открытой местности", isCorrect: true },
+                { text: "Попытаюсь сбить БПЛА", isCorrect: false }
+            ]
+        },
+        {
+            question: "Что сделаю, если замечу посадку БПЛА?",
+            options: [
+                { text: "Пойду поближе посмотрю", isCorrect: false },
+                { text: "Немедленно сообщу по телефону 112", isCorrect: true },
+                { text: "Буду снимать на камеру", isCorrect: false }
+            ]
+        },
+        {
+            question: "Что сделаю на рабочем месте, если прозвучит сигнал \"Внимание всем\"?",
+            options: [
+                { text: "Эвакуируюсь в защитное сооружение или в подвал", isCorrect: true },
+                { text: "Буду смотреть на опасность в окно", isCorrect: false },
+                { text: "Останусь на рабочем месте", isCorrect: false }
+            ]
+        },
+        {
+            question: "Что сделаю, если атака БПЛА застала в машине?",
+            options: [
+                { text: "Прибавлю газ", isCorrect: false },
+                { text: "Покину авто и укроюсь в укрытии", isCorrect: true },
+                { text: "Заглушу автомобиль и буду сидеть в машине", isCorrect: false }
+            ]
+        },
+        {
+            question: "Что сделаю, если атака БПЛА застала на улице?",
+            options: [
+                { text: "Спрячусь под стенами многоэтажного дома", isCorrect: false },
+                { text: "Побегу подальше от опасности", isCorrect: false },
+                { text: "Использую для укрытия естественные углубления или высокие бордюры", isCorrect: true }
+            ]
+        }
+    ];
+
+    let currentStep = 0;
+    let score = 0;
+
+    const quizBlock = document.getElementById('quiz-block');
+    const resultBlock = document.getElementById('result-block');
+    const progressBar = document.getElementById('progress-bar');
+    const stepCounter = document.getElementById('step-counter');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const resultTitle = document.getElementById('result-title');
+    const resultText = document.getElementById('result-text');
+
+    function initProgressBar() {
+        progressBar.innerHTML = '';
+        quizData.forEach((_, index) => {
+            const step = document.createElement('div');
+            step.classList.add('progress-step');
+            if (index === 0) step.classList.add('active');
+            progressBar.appendChild(step);
+        });
+    }
+
+    function loadStep() {
+        const currentQuizData = quizData[currentStep];
+        
+        stepCounter.textContent = `Вопрос ${currentStep + 1} из ${quizData.length}`;
+        const steps = document.querySelectorAll('.progress-step');
+        steps.forEach((step, index) => {
+            if (index <= currentStep) {
+                step.classList.add('active');
+            } else {
+                step.classList.remove('active');
+            }
+        });
+
+        questionText.textContent = currentQuizData.question;
+        
+        optionsContainer.innerHTML = '';
+        currentQuizData.options.forEach(option => {
+            const button = document.createElement('button');
+            button.classList.add('option-btn');
+            button.textContent = option.text;
+            button.addEventListener('click', () => handleAnswer(button, option.isCorrect));
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function handleAnswer(selectedButton, isCorrect) {
+        const buttons = optionsContainer.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true);
+
+        if (isCorrect) {
+            selectedButton.classList.add('correct');
+            score++;
+        } else {
+            selectedButton.classList.add('wrong');
+            quizData[currentStep].options.forEach((opt, idx) => {
+                if (opt.isCorrect) {
+                    buttons[idx].classList.add('correct');
+                }
+            });
+        }
+
+        setTimeout(() => {
+            currentStep++;
+            if (currentStep < quizData.length) {
+                loadStep();
+            } else {
+                showResults();
+            }
+        }, 1500);
+    }
+
+    function showResults() {
+        quizBlock.style.display = 'none';
+        resultBlock.style.display = 'block';
+
+        if (score === quizData.length) {
+            resultTitle.textContent = `Отличный результат: ${score} из ${quizData.length}!`;
+            resultText.textContent = `Вы прекрасно знаете базу. Однако реальный налет дронов требует секундных решений и автоматических действий. Продолжайте курс. Впереди вас ждут уроки, где вы освоите безопасные алгоритмы при поджогах и детально разберете правила работы с защитными сооружениями.`;
+        } else {
+            resultTitle.textContent = `Тест завершен. Ваш результат: ${score} из ${quizData.length}`;
+            resultText.textContent = `Этот шаг подсветил важные нюансы, которые легко упустить в экстренной ситуации. Впереди вас ждет подробный разбор каждого сценария. Далее в уроке вы освоите безопасные алгоритмы МЧС, чтобы четко и безошибочно действовать при реальной угрозе.`;
+        }
+    }
+
+    initProgressBar();
+    loadStep();
+</script>
+
+</body>
+</html>
